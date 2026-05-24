@@ -1,0 +1,54 @@
+2026-05-23 11:39:35 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\browserstack.yml
+2026-05-23 11:39:35 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\log
+2026-05-23 11:39:35 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:39:35 - [32minfo[39m: SDK run started with id: 97059934-391e-412a-a898-50328292fc51
+2026-05-23 11:39:35 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:39:37 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:39:37 - [32minfo[39m: [CLIUtils] Current CLI Path Found: 
+2026-05-23 11:39:40 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:39:40 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set
+2026-05-23 11:40:12 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\browserstack.yml
+2026-05-23 11:40:12 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\log
+2026-05-23 11:40:12 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:40:12 - [32minfo[39m: SDK run started with id: 63b05290-a2d3-4392-a954-9400ab195c9d
+2026-05-23 11:40:12 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:40:13 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:40:13 - [32minfo[39m: [CLIUtils] Current CLI Path Found: C:\Users\ezequ\.browserstack\cli\binary-win-x64.exe.tmp.11220
+2026-05-23 11:40:20 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:40:20 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set
+2026-05-23 11:40:54 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\browserstack.yml
+2026-05-23 11:40:54 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\log
+2026-05-23 11:40:54 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:40:54 - [32minfo[39m: SDK run started with id: c7b982c9-9806-4d40-8fee-b7fa98052550
+2026-05-23 11:40:54 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:40:56 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:40:56 - [32minfo[39m: [CLIUtils] Current CLI Path Found: 
+2026-05-23 11:40:59 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:40:59 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set
+2026-05-23 11:41:56 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\browserstack.yml
+2026-05-23 11:41:56 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\log
+2026-05-23 11:41:56 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack + playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:41:56 - [32minfo[39m: SDK run started with id: 8d77fee8-dd7e-47a4-8ea1-8d58bec465e2
+2026-05-23 11:41:56 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:41:58 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:41:58 - [32minfo[39m: [CLIUtils] Current CLI Path Found: C:\Users\ezequ\.browserstack\cli\binary-win-x64.exe.tmp.19448
+2026-05-23 11:42:02 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:42:02 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set
+2026-05-23 11:43:04 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\browserstack.yml
+2026-05-23 11:43:04 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\log
+2026-05-23 11:43:04 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:43:04 - [32minfo[39m: SDK run started with id: 15dcbe2f-3801-4fab-9613-87329d31cb80
+2026-05-23 11:43:04 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:43:05 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:43:05 - [32minfo[39m: [CLIUtils] Current CLI Path Found: 
+2026-05-23 11:43:08 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:43:08 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set
+2026-05-23 11:43:20 - [32minfo[39m: Reading configs from C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\browserstack.yml
+2026-05-23 11:43:20 - [32minfo[39m: Log Directory has been set to C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\log
+2026-05-23 11:43:20 - [32minfo[39m: Running SDK with args C:\Program Files\nodejs\node.exe C:\Users\ezequ\Documents\PROJETOS\browserstack-playwright\node_modules\browserstack-node-sdk\src\bin\runner.js playwright test
+2026-05-23 11:43:20 - [32minfo[39m: SDK run started with id: 8477c060-987d-41c6-8635-4727879f036c
+2026-05-23 11:43:20 - [32minfo[39m: Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2026-05-23 11:43:21 - [32minfo[39m: [BrowserstackCLI] startMain: Starting main process
+2026-05-23 11:43:21 - [32minfo[39m: [CLIUtils] Current CLI Path Found: C:\Users\ezequ\.browserstack\cli\binary-win-x64.exe.tmp.15260
+2026-05-23 11:43:25 - [32minfo[39m: [BrowserstackCLI] stop: CLI is not running, skipping stop
+2026-05-23 11:43:25 - [31merror[39m: The "sdk:cleanup-start" performance mark has not been set

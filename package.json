@@ -1,0 +1,20 @@
+{
+  "name": "beautiful-bardeen",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --project=local-chromium",
+    "test:browserstack": "playwright test --project=bs-windows-chrome --project=bs-osx-safari --project=bs-windows-firefox"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1",
+    "browserstack-node-sdk": "^1.55.0",
+    "dotenv": "^17.4.2"
+  }
+}

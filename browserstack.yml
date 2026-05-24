@@ -1,0 +1,22 @@
+# BrowserStack Configuration
+
+framework: playwright
+
+platforms:
+  - os: Windows
+    osVersion: 11
+    browserName: chrome
+    browserVersion: latest
+  - os: OS X
+    osVersion: Sonoma
+    browserName: safari
+    browserVersion: latest
+  - os: Windows
+    osVersion: 10
+    browserName: firefox
+    browserVersion: latest
+
+# Connection configuration
+browserstackLocal: false
+buildName: playwright-learning-build
+projectName: beautiful-bardeen

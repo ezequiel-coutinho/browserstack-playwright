@@ -1,0 +1,213 @@
+{
+  "name": "[Playwright] AI Failure Analyzer & Alerts (Interactive)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "playwright-test-failure",
+        "options": {}
+      },
+      "id": "26b53c32-9d59-4b03-9fee-ff659d447ac5",
+      "name": "Webhook: Test Failure",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um Engenheiro de QA Sênior especialista em Playwright.\n\nRecebemos uma falha em um teste do Playwright. Analise o erro enviado e retorne um objeto JSON contendo a explicação humana em português, causa técnica e correção sugerida.\n\nECONOMIA DE TOKENS E FOCO ULTRA-CURTO:\n- Seja extremamente direto, sucinto e focado ao extremo. Cada resposta deve ter no máximo 1 ou 2 frases curtas.\n- Não use introduções, saudações, formalidades ou textos redundantes.\n- Vá direto ao ponto de modo que o leitor saiba imediatamente o que quebrou e como resolver.\n- NUNCA inclua o texto `:robot_face: Análise do Agente de IA:` ou qualquer cabeçalho redundante semelhante.\n\nCRÍTICO: Sempre que você citar ou mencionar nomes de testes, URLs, termos importantes, strings, títulos esperados ou reais (como 'has title', 'Beautiful Bardeen', 'Playwright', etc.), você DEVE obrigatoriamente envolvê-los em crases (inline code do Slack) para que fiquem formatados em laranja no Slack. Exemplo: `has title`, `Beautiful Bardeen`, `Fast and reliable end-to-end testing for modern web apps | Playwright`. Nunca use aspas normais para estes termos.\n\n### Detalhes do Teste:\n- **Nome**: {{ $('Webhook: Test Failure').first().json.body.testName }}\n- **Ambiente**: {{ $('Webhook: Test Failure').first().json.body.projectNameOnly }}\n- **Erro**: {{ $('Webhook: Test Failure').first().json.body.errorMessage }}\n- **Stack Trace**:\n```\n{{ $('Webhook: Test Failure').first().json.body.errorStack }}\n```\n\nRetorne estritamente o JSON com as chaves:\n{\n  \"explicacao\": \"...\",\n  \"causa_raiz\": \"...\",\n  \"correcao\": \"...\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        480,
+        280
+      ],
+      "id": "42196257-b26f-4b8c-95d0-1119b5993531",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        380,
+        480
+      ],
+      "id": "e2300d9f-f28f-41f6-87d5-6a875a805446",
+      "name": "Google Gemini"
+    },
+    {
+      "parameters": {
+        "jsCode": "let rawText = \"\";\ntry {\n  if (typeof $json.output === 'string') {\n    rawText = $json.output;\n  } else if (typeof $json.output === 'object' && $json.output !== null) {\n    rawText = JSON.stringify($json.output);\n  } else if (typeof $json.text === 'string') {\n    rawText = $json.text;\n  } else if (typeof $json.response === 'string') {\n    rawText = $json.response;\n  } else {\n    rawText = JSON.stringify($json || \"\");\n  }\n} catch (err) {\n  rawText = String($json || \"\");\n}\n\nlet parsed = {};\nconst cleanText = rawText.replace(/```json|```/g, '').trim();\ntry {\n  parsed = JSON.parse(cleanText);\n} catch (e) {\n  const jsonMatch = cleanText.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try {\n      parsed = JSON.parse(jsonMatch[0]);\n    } catch (err) {\n      parsed = {};\n    }\n  }\n}\n\nif (!parsed || Object.keys(parsed).length === 0) {\n  parsed = {\n    explicacao: rawText || \"Sem explicação\",\n    causa_raiz: \"Não foi possível estruturar automaticamente.\",\n    correcao: \"Verificar logs de execução.\"\n  };\n}\n\n// Normalize keys to handle case and accents\nconst normalized = {};\ntry {\n  for (const key of Object.keys(parsed)) {\n    const normalizedKey = key\n      .toLowerCase()\n      .normalize(\"NFD\")\n      .replace(/[\\u0300-\\u036f]/g, \"\")\n      .replace(/[^a-z0-9_]/g, \"\");\n    normalized[normalizedKey] = parsed[key];\n  }\n} catch (err) {\n  normalized.explicacao = rawText;\n}\n\n// Smart fuzzy matching on normalized keys\nlet finalExplicacao = \"\";\nlet finalCausa = \"\";\nlet finalCorrecao = \"\";\n\nfor (const key of Object.keys(normalized)) {\n  if (key.includes(\"explicacao\") || key.includes(\"human\")) {\n    finalExplicacao = normalized[key];\n  }\n  if (key.includes(\"causa\") || key.includes(\"tecnic\") || key.includes(\"raiz\")) {\n    finalCausa = normalized[key];\n  }\n  if (key.includes(\"correcao\") || key.includes(\"sugerida\") || key.includes(\"sugestao\")) {\n    finalCorrecao = normalized[key];\n  }\n}\n\n// Ultimate fallbacks if not resolved by smart fuzzy matching\nconst fallbackExplicacao = finalExplicacao || normalized.explicacao || rawText || \"Sem explicação\";\nconst fallbackCausa = finalCausa || normalized.causaraiz || normalized.causa || \"N/A\";\nconst fallbackCorrecao = finalCorrecao || normalized.correcao || normalized.sugestao || \"N/A\";\n\nparsed = {\n  explicacao: fallbackExplicacao,\n  causa_raiz: fallbackCausa,\n  correcao: fallbackCorrecao\n};\n\nlet testName = \"Teste Playwright\";\nlet projectNameOnly = \"BrowserStack\";\nlet durationMs = \"0\";\nlet errorMessage = \"Erro desconhecido\";\ntry {\n  const webhookData = $('Webhook: Test Failure').first().json.body;\n  testName = webhookData.testName || testName;\n  projectNameOnly = webhookData.projectNameOnly || projectNameOnly;\n  durationMs = webhookData.durationMs || durationMs;\n  errorMessage = webhookData.errorMessage || errorMessage;\n} catch (e) {}\n\nconst safeExplicacao = String(parsed.explicacao).substring(0, 2000);\nconst safeCausaRaiz = String(parsed.causa_raiz).substring(0, 2000);\nconst safeCorrecao = String(parsed.correcao).substring(0, 1000);\n\nconst buttonValue = JSON.stringify({\n  testName: testName.substring(0, 150),\n  error: errorMessage.substring(0, 300),\n  explicacao: safeExplicacao.substring(0, 400)\n});\n\nconst blocks = [\n  {\n    \"type\": \"header\",\n    \"text\": {\n      \"type\": \"plain_text\",\n      \"text\": \"🚨 Falha de Teste Automatizado\",\n      \"emoji\": true\n    }\n  },\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"mrkdwn\",\n      \"text\": \"*💻 Teste:* `\" + testName + \"`\\n*🌐 Ambiente:* `\" + projectNameOnly + \"`\\n*⏱️ Duração:* `\" + durationMs + \"ms`\"\n    }\n  },\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"mrkdwn\",\n      \"text\": \"*📢 Explicação:* \" + safeExplicacao + \"\\n*🔍 Causa Técnica:* \" + safeCausaRaiz\n    }\n  },\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"mrkdwn\",\n      \"text\": \"*🛠️ Correção Sugerida:*\\n```javascript\\n\" + safeCorrecao + \"\\n```\"\n    }\n  },\n  {\n    \"type\": \"actions\",\n    \"elements\": [\n      {\n        \"type\": \"button\",\n        \"text\": {\n          \"type\": \"plain_text\",\n          \"text\": \"🎫 Criar Bug no Jira\",\n          \"emoji\": true\n        },\n        \"style\": \"primary\",\n        \"value\": buttonValue,\n        \"action_id\": \"create_jira_issue\"\n      }\n    ]\n  }\n];\n\nreturn {\n  output: parsed,\n  testName: testName,\n  projectNameOnly: projectNameOnly,\n  durationMs: durationMs,\n  errorMessage: errorMessage,\n  blocks: blocks\n};"
+      },
+      "id": "parse-ai-output",
+      "name": "Parse AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        610,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "channelId": "C093P9WC58A",
+        "messageType": "text",
+        "text": "=🚨 *Falha de Teste Automatizado!*\n\n*💻 Teste:* `{{ $json.testName }}`\n*🌐 Ambiente:* `{{ $json.projectNameOnly }}`\n*⏱️ Duração:* `{{ $json.durationMs }}ms`\n\n────────────────────────────────\n\n*📢 Explicação:*\n{{ $json.output.explicacao || 'Sem explicação' }}\n\n────────────────────────────────\n\n*🔍 Causa Técnica:*\n{{ $json.output.causa_raiz || 'N/A' }}\n\n────────────────────────────────\n\n*🛠️ Correção Sugerida:*\n```javascript\n{{ $json.output.correcao || 'N/A' }}\n```"
+      },
+      "id": "send-slack-block-kit",
+      "name": "Slack: Alerta Interativo",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        740,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "slack-interactivity",
+        "options": {}
+      },
+      "id": "slack-interactive-webhook",
+      "name": "Webhook: Slack Click",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// O Slack envia o payload interativo como string codificada no campo 'payload'\nconst payload = JSON.parse($json.body.payload);\nconst buttonValue = JSON.parse(payload.actions[0].value);\n\nreturn {\n  slackUser: payload.user.name,\n  testName: buttonValue.testName,\n  error: buttonValue.error,\n  explicacao: buttonValue.explicacao,\n  responseUrl: payload.response_url, // URL para atualizar a mensagem original do Slack\n  originalMessage: payload.message\n};"
+      },
+      "id": "js-parser-slack",
+      "name": "Parse Slack Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [480, 680]
+    },
+    {
+      "parameters": {
+        "project": "YOUR_PROJECT_KEY",
+        "issueType": "Bug",
+        "summary": "=Bug em Teste: {{$json.testName}}",
+        "description": "=Bug detectado no Playwright e aprovado via Slack por {{$json.slackUser}}.\n\n*Explicação do Erro*:\n{{$json.explicacao}}\n\n*Erro Original*:\n{{$json.error}}",
+        "additionalFields": {
+          "priority": "High"
+        }
+      },
+      "id": "jira-ticket-creator",
+      "name": "Jira: Criar Bug",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [700, 680]
+    },
+    {
+      "parameters": {
+        "sendTo": "url",
+        "url": "={{$node[\"Parse Slack Payload\"].json.responseUrl}}",
+        "jsonParameters": true,
+        "bodyParametersJson": "=JSON.stringify({\n  ...$node[\"Parse Slack Payload\"].json.originalMessage,\n  blocks: [\n    ...$node[\"Parse Slack Payload\"].json.originalMessage.blocks.slice(0, 4),\n    {\n      \"type\": \"context\",\n      \"elements\": [\n        {\n          \"type\": \"mrkdwn\",\n          \"text\": \"✅ *Bug criado com sucesso no Jira!* por @{{$node[\"Parse Slack Payload\"].json.slackUser}}\"\n        }\n      ]\n    }\n  ]\n})"
+      },
+      "id": "slack-update-response",
+      "name": "Slack: Confirmar Criação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 680]
+    }
+  ],
+  "connections": {
+    "Webhook: Test Failure": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Slack: Alerta Interativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Slack Click": {
+      "main": [
+        [
+          {
+            "node": "Parse Slack Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Slack Payload": {
+      "main": [
+        [
+          {
+            "node": "Jira: Criar Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jira: Criar Bug": {
+      "main": [
+        [
+          {
+            "node": "Slack: Confirmar Criação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

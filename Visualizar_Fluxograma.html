@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Fluxogramas: Playwright + BrowserStack + n8n</title>
+    <!-- Importa a biblioteca Mermaid oficial via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        // Inicializa o Mermaid com um tema moderno e limpo
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: {
+                useWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #0d6efd;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        h2 {
+            color: #495057;
+            margin-top: 30px;
+            background-color: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 6px;
+        }
+        p {
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        .diagram-card {
+            background-color: #fdfdfd;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+        .btn-group {
+            margin: 20px 0;
+        }
+        .btn {
+            background-color: #0d6efd;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #0b5ed7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Fluxogramas de Arquitetura do Projeto</h1>
+    <p>
+        Para contornar qualquer problema de renderização de plugins ou temas escuros no VS Code, este arquivo HTML renderiza os fluxogramas diretamente no seu navegador de internet com máxima compatibilidade e cores nítidas!
+    </p>
+
+    <!-- DIAGRAMA 1 -->
+    <h2>1. Cenário 2: Fluxo de Execução Zero-Impacto para Devs (Recomendado)</h2>
+    <p>
+        Este diagrama mostra como o <strong>n8n</strong> monitora as execuções do BrowserStack de forma externa via API REST, sem exigir alterações no repositório de testes do time de desenvolvimento.
+    </p>
+    <div class="diagram-card">
+        <pre class="mermaid">
+        flowchart TD
+            Start["Disparador (Gatilho)"] --> Step1["n8n faz chamada para API do BrowserStack"]
+            Step1 -->|GET /automate/builds.json| Step2["Lista execucoes recentes (Builds)"]
+            
+            Step2 --> Step3["Identifica se houve alguma falha"]
+            
+            Step3 -->|Houve falha| Step4["Busca detalhes da sessao quebrada"]
+            Step3 -->|Tudo passou| EndSuccess["Fim: Nada a fazer"]
+            
+            Step4 -->|GET /automate/sessions/ID.json| Step5["Extrai Video, Screenshots e Metadados"]
+            Step4 -->|GET /automate/sessions/ID/consolelog| Step6["Extrai Logs de Console do Navegador"]
+            
+            Step5 --> Step7["Envia Logs e Metadados para o Agente de IA"]
+            Step6 --> Step7
+            
+            subgraph n8n_AI_Processor ["Processador de IA"]
+                Step7 --> LLM["LLM (Gemini / OpenAI)"]
+                LLM --> Translate["Analisa em Portugues, explica causa raiz e sugere correcao no codigo"]
+            end
+            
+            Translate --> Step8["Slack Node: Envia card elegante para o time"]
+            Translate --> Step9["Jira Node: Cria bug anexando logs e video do BrowserStack"]
+            
+            Step8 --> EndFail["Fim: Alerta gerado"]
+            Step9 --> EndFail
+        </pre>
+    </div>
+
+    <!-- DIAGRAMA 2 -->
+    <h2>2. Estrutura do Workflow Dentro do n8n</h2>
+    <p>
+        Representação lógica dos nós (nodes) que compõem o pipeline automatizado dentro da plataforma n8n.
+    </p>
+    <div class="diagram-card">
+        <pre class="mermaid">
+        flowchart LR
+            Gatilho["Gatilho: Cron (A cada 1 hora)<br/>ou Webhook do CI/CD"] --> API_Builds["HTTP Request:<br/>Listar Builds"]
+            API_Builds --> Loop_Builds["Item Lists:<br/>Filtrar Falhas"]
+            Loop_Builds --> API_Logs["HTTP Request:<br/>Pegar Logs da Sessao"]
+            API_Logs --> AI_Agent["AI Agent / LLM:<br/>Explicar erro e sugerir fix"]
+            AI_Agent --> Slack["Slack:<br/>Enviar Alerta"]
+            AI_Agent --> Jira["Jira:<br/>Criar Bug"]
+        </pre>
+    </div>
+
+    <!-- DIAGRAMA 3 -->
+    <h2>3. Licenciamento Ativo na sua Conta BrowserStack</h2>
+    <p>
+        Divisão dos seus recursos contratados (Mobile App) e o recurso temporário (Web Automate) que usaremos no Playwright.
+    </p>
+    <div class="diagram-card">
+        <pre class="mermaid">
+        flowchart TD
+            Root["Minha Conta BrowserStack"] --> AppLive["App Live (Contratado)"]
+            Root --> AppAutomate["App Automate (Contratado)"]
+            Root --> WebAutomate["Web Automate (Trial Ativo)"]
+            
+            AppLive -->|Teste Manual| AppLiveDetails["Dispositivos Reais iOS/Android <br/> 1 Usuario Ativo por Vez"]
+            AppAutomate -->|Automação Mobile| AppAutoDetails["Dispositivos Reais <br/> 1 Teste por Vez (1 Paralelo)"]
+            WebAutomate -->|Automação Web| WebAutoDetails["Windows, macOS <br/> 285 Minutos Disponíveis!"]
+        </pre>
+    </div>
+
+    <!-- DIAGRAMA 4 -->
+    <h2>4. Arquitetura Híbrida Flexível (Opcionalidade do Webhook)</h2>
+    <p>
+        Representação de como a execução do Webhook do n8n dentro do Playwright se comporta como opcional, sendo controlada unicamente pela presença da variável <code>N8N_WEBHOOK_URL</code> no arquivo <code>.env</code>.
+    </p>
+    <div class="diagram-card">
+        <pre class="mermaid">
+        flowchart TD
+            Start["Disparar Testes do Playwright"] --> CheckWebhook{"N8N_WEBHOOK_URL esta no .env?"}
+            
+            CheckWebhook -->|Sim| EventDriven["Abordagem por Evento (On-Event):<br/>Playwright carrega o n8n-reporter.js e dispara o Webhook instantaneamente se um teste falhar."]
+            CheckWebhook -->|Nao| ZeroTouch["Abordagem Zero-Touch (API do BrowserStack):<br/>Playwright ignora o reporter. O monitoramento acontece de forma externa via chamadas agendadas do n8n na API do BrowserStack."]
+        </pre>
+    </div>
+
+</div>
+
+</body>
+</html>
